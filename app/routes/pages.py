@@ -32,7 +32,7 @@ def get_base_context(active_page: str, title: str) -> dict:
 def dashboard_page(request: Request):
     """Render the main command dashboard."""
     context = get_base_context(active_page="dashboard", title="Command Dashboard")
-    context["recent_records"] = analyzer_service.get_history()[:5]
+    context["recent_records"] = analyzer_service.get_history(limit=5)
     return templates.TemplateResponse(request=request, name="dashboard.html", context=context)
 
 

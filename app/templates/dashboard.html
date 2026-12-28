@@ -1,23 +1,12 @@
 {% extends "base.html" %}
 
-{% block breadcrumb %}Command Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
 
 {% block content %}
-<!-- Welcome Hero Banner -->
-<section class="hero-banner">
-  <div class="hero-tag">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-      <path d="M2 17l10 5 10-5"></path>
-      <path d="M2 12l10 5 10-5"></path>
-    </svg>
-    <span>Misinformation Intelligence & Analytics Platform</span>
-  </div>
-  <h1 class="hero-title">Welcome to <span class="gradient-text">NewsSentinel</span></h1>
-  <p class="hero-subtitle">
-    An AI-powered textual integrity and misinformation pattern detection system designed to analyze headlines,
-    articles, and digital media claims. Powered by our calibrated Linear SVM model trained on the WELFake benchmark corpus (96.59% test accuracy).
-  </p>
+<section class="analyzer-intro">
+  <h1>NewsSentinel</h1>
+  <p>Analyze a headline or article and see which phrases influenced the model's assessment.</p>
+  <a href="/analyzer">Open the analyzer</a>
 </section>
 
 <!-- High-Level Platform Statistics -->
@@ -41,10 +30,10 @@
     </div>
   </div>
 
-  <!-- Card 2: Fake News Detected -->
+  <!-- Card 2: Predicted Fake -->
   <div class="stat-card">
     <div class="stat-card-top">
-      <span class="stat-label">Fake News Detected</span>
+      <span class="stat-label">Predicted Fake</span>
       <div class="stat-icon stat-icon-red">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
@@ -60,10 +49,10 @@
     </div>
   </div>
 
-  <!-- Card 3: Real News Detected -->
+  <!-- Card 3: Predicted Real -->
   <div class="stat-card">
     <div class="stat-card-top">
-      <span class="stat-label">Real News Detected</span>
+      <span class="stat-label">Predicted Real</span>
       <div class="stat-icon stat-icon-green">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>

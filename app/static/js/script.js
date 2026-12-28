@@ -63,6 +63,9 @@ function initAnalyzerInput() {
   const analyzeBtn = document.getElementById("btn-analyze-news");
   const clearBtn = document.getElementById("btn-clear-input");
   const resultContainer = document.getElementById("analysis-result-container");
+  const originInput = document.getElementById("news-origin");
+  const form = document.getElementById("news-form");
+  let revision = 0;
 
   if (!textarea) return;
 
@@ -83,10 +86,14 @@ function initAnalyzerInput() {
     }
   }
 
-  textarea.addEventListener("input", updateTelemetry);
-  if (headlineInput) {
-    headlineInput.addEventListener("input", updateTelemetry);
+  function invalidateResult() {
+    revision++;
+    if (resultContainer) resultContainer.style.display = "none";
+    updateTelemetry();
   }
+  textarea.addEventListener("input", invalidateResult);
+  headlineInput?.addEventListener("input", invalidateResult);
+  originInput?.addEventListener("input", invalidateResult);
   updateTelemetry();
 
   // Clear workspace
@@ -94,6 +101,8 @@ function initAnalyzerInput() {
     clearBtn.addEventListener("click", () => {
       if (headlineInput) headlineInput.value = "";
       textarea.value = "";
+      revision++;
+      if (originInput) originInput.value = "";
       updateTelemetry();
       if (resultContainer) {
         resultContainer.innerHTML = "";
@@ -105,7 +114,9 @@ function initAnalyzerInput() {
 
   // Submit for machine learning prediction
   if (analyzeBtn) {
-    analyzeBtn.addEventListener("click", async () => {
+    (form || analyzeBtn).addEventListener(form ? "submit" : "click", async (event) => {
+      event.preventDefault();
+      if (analyzeBtn.disabled) return;
       const headline = headlineInput ? headlineInput.value.trim() : "";
       const text = textarea.value.trim();
       const combined = `${headline} ${text}`.trim();
@@ -123,6 +134,8 @@ function initAnalyzerInput() {
       }
 
       // UI Loading State
+      const submittedRevision = revision;
+      const origin = originInput?.value.trim();
       setButtonLoading(analyzeBtn, true);
 
       try {
@@ -135,12 +148,14 @@ function initAnalyzerInput() {
         });
 
         const resData = await response.json();
+        if (submittedRevision !== revision) return;
 
         if (!response.ok || !resData.success) {
           throw new Error(resData.error || "Failed to process text analysis.");
         }
 
         renderAnalysisResult(resData.data);
+        if (originInput) showReportingLocation(origin, text, headline);
         const isUncertainToast = resData.data.is_uncertain || resData.data.prediction === "Uncertain";
         const predBadge = isUncertainToast
           ? "UNCERTAIN — NEEDS VERIFICATION"
@@ -245,7 +260,7 @@ function renderAnalysisResult(data) {
             ${badgeText}
           </span>
           <span class="stat-pill stat-pill-active" style="border-color: rgba(56, 189, 248, 0.4); color: #38BDF8;" title="Model pattern-matching confidence within training corpus, not factual certainty">
-            Model Confidence: ${escapeHtml(data.confidence_display || 'N/A')}
+            Model confidence: ${escapeHtml(data.confidence_display || 'N/A')}
           </span>
           <span class="stat-pill stat-pill-neutral">
             Latency: ${data.latency_ms || 0}ms
@@ -259,7 +274,7 @@ function renderAnalysisResult(data) {
       <!-- Probability Distribution Bar -->
       <div class="prob-meter-card">
         <div class="prob-meter-header">
-          <span>Binary Credibility Distribution</span>
+          <span>Model scores</span>
           <span>Model: ${escapeHtml(data.model_name || 'Linear SVM')}</span>
         </div>
         <div class="prob-bar-container">
@@ -389,11 +404,13 @@ function initSampleLoaders() {
   const sample2Btn = document.getElementById("sample-headline-2");
   const headlineInput = document.getElementById("news-headline");
   const textarea = document.getElementById("news-input");
+  const originInput = document.getElementById("news-origin");
 
   if (!textarea) return;
 
   if (sample1Btn) {
     sample1Btn.addEventListener("click", () => {
+      if (originInput) originInput.value = "";
       if (headlineInput) {
         headlineInput.value = "Senate passes bipartisan budget bill to avert government shutdown";
       }
@@ -405,6 +422,7 @@ function initSampleLoaders() {
 
   if (sample2Btn) {
     sample2Btn.addEventListener("click", () => {
+      if (originInput) originInput.value = "";
       if (headlineInput) {
         headlineInput.value = "SHOCKING! SATANIC PEDOPHILE RING EXPOSED IN SECRET UNDERGROUND BUNKER [VIDEO]";
       }
@@ -422,7 +440,7 @@ function setButtonLoading(btn, isLoading) {
   if (isLoading) {
     btn.dataset.originalText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<div class="spinner"></div><span>Evaluating Veracity...</span>`;
+    btn.innerHTML = `<div class="spinner"></div><span>Analyzing…</span>`;
   } else {
     btn.disabled = false;
     if (btn.dataset.originalText) {
